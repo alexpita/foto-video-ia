@@ -1,3 +1,5 @@
+**Italiano** | [English](README.en.md)
+
 # Foto e video con l'IA sul tuo PC, gratis
 
 Scrivi una descrizione, il tuo computer crea la foto o il video. Nessun abbonamento, nessun limite di generazioni. Internet serve solo per il primo scaricamento.

@@ -1,3 +1,5 @@
+**Italiano** | [English](HOW_TO_IMPROVE.md)
+
 # Come ottenere risultati migliori
 
 Hai installato tutto e le immagini escono mediocri? Quasi sempre il problema è la descrizione o un'impostazione. Parti da qui.
