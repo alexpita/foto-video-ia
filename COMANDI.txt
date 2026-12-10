@@ -1,0 +1,62 @@
+1. Andiamo sul Desktop
+cd Desktop
+
+2. Creiamo la cartella del progetto
+mkdir IA_Tutorial
+
+3. Entriamo nella cartella
+cd IA_Tutorial
+
+4. Creiamo le sottocartelle
+mkdir motore modelli lora output
+
+5. Scarichiamo il motore
+curl -L -o motore\motore.zip https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1218-1f84309/sd-master-1f84309-bin-win-cpu-x64.zip
+
+6. Estraiamo il motore
+tar -xf motore\motore.zip -C motore
+
+7. Proviamo il motore
+motore\sd-cli.exe --list-devices
+
+8. Modello video
+curl -L -o modelli\wan2.1_t2v_1.3B_fp16.safetensors https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors
+
+9. VAE video
+curl -L -o modelli\wan_2.1_vae.safetensors https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors
+
+10. Lettore del testo per i video
+curl -L -o modelli\umt5-xxl-encoder-Q8_0.gguf https://huggingface.co/city96/umt5-xxl-encoder-gguf/resolve/main/umt5-xxl-encoder-Q8_0.gguf
+
+11. Il LoRA acceleratore
+curl -L -o lora\wan_veloce.safetensors https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan21_CausVid_bidirect2_T2V_1_3B_lora_rank32.safetensors
+
+12. Modello foto
+curl -L -o modelli\z_image_turbo-Q4_K.gguf https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q4_K.gguf
+
+13. VAE foto
+curl -L -o modelli\ae.safetensors https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors
+
+14. Lettore del testo per le foto
+curl -L -o modelli\Qwen3-4B-Instruct-2507-Q4_K_M.gguf https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+
+=== HAI UNA SCHEDA VIDEO? Al posto dei passi 5 e 6 usa questi ===
+
+Radeon o Intel, anche integrata (Vulkan) - provato su Radeon 780M
+curl -L -o motore\motore.zip https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1218-1f84309/sd-master-1f84309-bin-win-vulkan-x64.zip
+tar -xf motore\motore.zip -C motore
+
+NVIDIA (CUDA) - non provato
+curl -L -o motore\motore.zip https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1218-1f84309/sd-master-1f84309-bin-win-cuda12-x64.zip
+curl -L -o motore\cuda.zip https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1218-1f84309/cudart-sd-bin-win-cu12-x64.zip
+tar -xf motore\motore.zip -C motore
+tar -xf motore\cuda.zip -C motore
+
+AMD Radeon RX in alternativa (ROCm) - non provato
+curl -L -o motore\motore.zip https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1218-1f84309/sd-master-1f84309-bin-win-rocm-10.1.0-x64.zip
+tar -xf motore\motore.zip -C motore
+
+=== Se compare un errore su VCRUNTIME140.dll, MSVCP140.dll o VCOMP140.dll ===
+
+Installa Visual C++ di Microsoft, poi ripeti il passo:
+https://aka.ms/vs/17/release/vc_redist.x64.exe
