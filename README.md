@@ -1,4 +1,4 @@
-**Italiano** | [English](README.en.md)
+**Italiano** | [English](guide/README.en.md)
 
 # Foto e video con l'IA sul tuo PC, gratis
 
@@ -7,23 +7,61 @@ Scrivi una descrizione, il tuo computer crea la foto o il video. Nessun abboname
 ## Cosa serve
 
 - Windows 10 o 11
-- circa 20 GB liberi sul disco (altri 7 GB se usi Foto Plus)
+- spazio sul disco secondo cosa installi: circa 20 GB per foto e video, altri 7 GB per Foto Plus, 2 GB per Anime
 - provato su un PC con 32 GB di RAM
 
 ## Come si fa
 
 1. In questa pagina premi il pulsante verde **Code**, poi **Download ZIP**.
 2. Estrai lo ZIP in una cartella (tasto destro, **Estrai tutto**).
-3. Doppio click su **SCARICA.bat**. Sceglie il motore giusto per la tua scheda e scarica i modelli (circa 16 GB). Non servono Python né altri programmi: se manca Visual C++ di Microsoft lo installa lui, e Windows ti chiede conferma.
-4. Doppio click su **FOTO.bat** oppure **VIDEO.bat**. Si apre il browser: scrivi la descrizione (meglio in inglese) e premi **Generate**.
+3. Doppio click su **SCARICA.bat**. Per ogni modello ti chiede se lo vuoi, e se vuoi la sua LoRA: premi **S** per sì, **N** per no. Le domande sono tutte all'inizio, poi sceglie il motore giusto per la tua scheda e scarica da solo. Per aggiungere altro in seguito, rilancialo. Non servono Python né altri programmi: se manca Visual C++ di Microsoft lo installa lui, e Windows ti chiede conferma.
+4. Apri la cartella **crea** e fai doppio click su **FOTO.bat** oppure **VIDEO.bat**. Si apre il browser: scrivi la descrizione (meglio in inglese) e premi **Generate**.
 
 Se Windows mostra "Windows ha protetto il PC", premi **Ulteriori informazioni** e poi **Esegui comunque**. Prima, se vuoi, apri il file con il Blocco note e leggi cosa fa.
 
+## Cosa c'è nelle cartelle
+
+| Cartella | Contenuto |
+|---|---|
+| `crea` | i file da aprire per creare foto e video |
+| `guide` | consigli, versione inglese, comandi manuali |
+| `sistema` | serve agli altri file, non aprirla |
+| `output` | i risultati creati da riga di comando |
+| `lora` | le LoRA, divise in `video`, `foto` e `anime` |
+
+`output`, `lora`, `modelli` e `motore` compaiono dopo `SCARICA.bat`.
+
 ## Foto migliori
 
-Leggi [COME_MIGLIORARE.md](COME_MIGLIORARE.md): conta soprattutto come scrivi la descrizione.
+Leggi [COME_MIGLIORARE.md](guide/COME_MIGLIORARE.md): conta soprattutto come scrivi la descrizione.
 
-C'è anche **FOTO_PLUS.bat**, con un modello meno compresso e una LoRA per le luci. Usalo dopo `SCARICA.bat`: la prima volta scarica altri 6,8 GB.
+C'è anche **FOTO_PLUS.bat**, con un modello meno compresso e una LoRA per le luci. Si installa con `SCARICA.bat`, rispondendo **S** a Foto Plus: sono altri 6,8 GB.
+
+## Cartoni, fumetti e anime
+
+Nella cartella `crea`, doppio click sul file dello stile che vuoi:
+
+| File | Stile | In `SCARICA.bat` rispondi S a |
+|---|---|---|
+| `CARTONI.bat` | cartoni animati 2D | Foto |
+| `CARTONI_3D.bat` | cartoni animati 3D | Foto |
+| `COMICS.bat` | fumetto a colori | Foto |
+| `MANGA.bat` | fumetto in bianco e nero | Foto |
+| `ANIME.bat` | anime, con un modello dedicato | Anime (2,1 GB) |
+
+Nei primi quattro lo stile è già scritto nel riquadro: aggiungi in fondo cosa vuoi vedere, in inglese, e premi **Generate**. Per cambiare stile apri il file con il Blocco note e modifica la riga `STILE`.
+
+In `ANIME.bat` il riquadro è vuoto: scrivi tutto tu.
+
+## Il pulsante Generate è grigio?
+
+Nel menu del modello è stata scelta una ricetta che richiede altri file. Il menu è il primo pulsante in basso a sinistra.
+
+1. Premi quel pulsante.
+2. In **Recipe** scegli la prima voce, **Current server model**.
+3. Premi **Done**.
+
+Se ricarichi la pagina può succedere di nuovo: ripeti i tre passi. Non scegliere "Anima": è un altro modello, non quello di `ANIME.bat`.
 
 ## Importante per i video
 
@@ -38,10 +76,10 @@ Foto e video si usano uno alla volta. Per passare dall'una all'altro chiudi la f
 ## Aggiungere altre LoRA
 
 1. Scarica il file `.safetensors` della LoRA.
-2. Mettilo in `lora` se è per i video, in `lora_foto` se è per le foto.
-3. Riapri `VIDEO.bat` o `FOTO.bat`, poi **LoRA**, **Add LoRA**, scegli il file.
+2. Mettilo in `lora/video` se è per i video, in `lora/foto` se è per le foto e gli stili, in `lora/anime` se è per `ANIME.bat`.
+3. Riapri il file che usavi, poi **LoRA**, **Add LoRA**, scegli il file.
 
-La LoRA deve essere fatta per lo stesso modello: **Wan 2.1 T2V 1.3B** per i video, **Z-Image-Turbo** per le foto. Quelle per altri modelli non funzionano. Per i video lascia anche `wan_veloce`.
+La LoRA deve essere fatta per lo stesso modello: **Wan 2.1 T2V 1.3B** per i video, **Z-Image-Turbo** per le foto, **Stable Diffusion 1.5** per l'anime. Quelle per altri modelli non funzionano. Per i video lascia anche `wan_veloce`.
 
 ## Quale scheda viene usata
 
@@ -75,5 +113,6 @@ La generazione impegna molto la scheda video. Su una Radeon 780M un video grande
 - [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), il motore
 - Z-Image-Turbo per le foto, Wan 2.1 per i video, LoRA CausVid per renderli veloci
 - LoRA [Flow-DPO](https://huggingface.co/F16/z-image-turbo-flow-dpo) per Foto Plus
+- [Counterfeit V3.0](https://huggingface.co/gsdf/Counterfeit-V3.0) per Anime
 
 Motore e modelli non sono in questo repository: `SCARICA.bat` li prende dalle pagine dei rispettivi autori, ognuno con la sua licenza.

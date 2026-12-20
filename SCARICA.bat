@@ -2,6 +2,9 @@
 setlocal
 cd /d "%~dp0"
 
+rem Chiede quali modelli e quali LoRA vuoi, poi scarica solo quelli.
+rem Per aggiungerne altri in seguito basta rilanciarlo.
+rem
 rem Uso: SCARICA.bat          (riconosce la scheda da solo)
 rem      SCARICA.bat cuda     (NVIDIA)
 rem      SCARICA.bat rocm     (Radeon RX dedicate, non provata)
@@ -26,7 +29,24 @@ if /i not "%SCHEDA%"=="rocm" if /i not "%SCHEDA%"=="cuda" if /i not "%SCHEDA%"==
   exit /b 1
 )
 
-for %%d in (modelli lora output) do if not exist %%d mkdir %%d
+for %%d in (modelli lora\video lora\foto lora\anime output) do if not exist %%d mkdir %%d
+
+rem Tutte le domande subito, poi i download vanno avanti da soli
+echo.
+echo Scegli cosa installare: S = si', N = no
+echo.
+call :chiedi FOTO modelli\z_image_turbo-Q4_K.gguf "Foto, cartoni, comics e manga: circa 6,7 GB"
+call :chiedi PLUS modelli\z_image_turbo-Q8_0.gguf "Foto Plus, modello meno compresso: 6,6 GB, piu' 2,8 GB se non prendi Foto"
+if defined PLUS call :chiedi LORAFOTO lora\foto\foto_luce.safetensors "   LoRA foto_luce per Foto Plus, luci piu' realistiche: 0,2 GB"
+call :chiedi VIDEO modelli\wan2.1_t2v_1.3B_fp16.safetensors "Video: circa 9 GB"
+if defined VIDEO call :chiedi LORAVIDEO lora\video\wan_veloce.safetensors "   LoRA wan_veloce, senza i video vengono male: 0,1 GB"
+call :chiedi ANIME modelli\Counterfeit-V3.0_fix_fp16.safetensors "Anime: 2,1 GB"
+echo.
+if not defined FOTO if not defined PLUS if not defined VIDEO if not defined ANIME (
+  echo Non hai scelto niente: non scarico nulla. Rilancia SCARICA.bat quando vuoi.
+  pause
+  exit /b 0
+)
 
 rem Il motore richiede Visual C++ di Microsoft: se manca lo installa
 set "MANCA="
@@ -63,19 +83,26 @@ if /i "%SCHEDA%"=="cuda" (set "SCHEDA=vulkan") else set "SCHEDA=cpu"
 goto installa
 
 :modelli
-echo === Modelli video (circa 9 GB) ===
-call :get modelli\wan2.1_t2v_1.3B_fp16.safetensors %HF%/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors || goto errore
-call :get modelli\wan_2.1_vae.safetensors %HF%/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors || goto errore
-call :get modelli\umt5-xxl-encoder-Q8_0.gguf %HF%/city96/umt5-xxl-encoder-gguf/resolve/main/umt5-xxl-encoder-Q8_0.gguf || goto errore
-call :get lora\wan_veloce.safetensors %HF%/Kijai/WanVideo_comfy/resolve/main/Wan21_CausVid_bidirect2_T2V_1_3B_lora_rank32.safetensors || goto errore
-
-echo === Modelli foto (circa 7 GB) ===
-call :get modelli\z_image_turbo-Q4_K.gguf %HF%/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q4_K.gguf || goto errore
-call :get modelli\ae.safetensors %HF%/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors || goto errore
-call :get modelli\Qwen3-4B-Instruct-2507-Q4_K_M.gguf %HF%/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf || goto errore
+echo === Modelli scelti ===
+rem Questi due file servono sia a Foto sia a Foto Plus
+set "BASE=%FOTO%%PLUS%"
+if defined BASE ( call :get modelli\ae.safetensors %HF%/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors || goto errore )
+if defined BASE ( call :get modelli\Qwen3-4B-Instruct-2507-Q4_K_M.gguf %HF%/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf || goto errore )
+if defined FOTO ( call :get modelli\z_image_turbo-Q4_K.gguf %HF%/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q4_K.gguf || goto errore )
+if defined PLUS ( call :get modelli\z_image_turbo-Q8_0.gguf %HF%/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q8_0.gguf || goto errore )
+if defined LORAFOTO ( call :get lora\foto\foto_luce.safetensors %HF%/F16/z-image-turbo-flow-dpo/resolve/main/zit_fdpo_v1.safetensors || goto errore )
+if defined VIDEO ( call :get modelli\wan_2.1_vae.safetensors %HF%/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors || goto errore )
+if defined VIDEO ( call :get modelli\umt5-xxl-encoder-Q8_0.gguf %HF%/city96/umt5-xxl-encoder-gguf/resolve/main/umt5-xxl-encoder-Q8_0.gguf || goto errore )
+if defined VIDEO ( call :get modelli\wan2.1_t2v_1.3B_fp16.safetensors %HF%/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors || goto errore )
+if defined LORAVIDEO ( call :get lora\video\wan_veloce.safetensors %HF%/Kijai/WanVideo_comfy/resolve/main/Wan21_CausVid_bidirect2_T2V_1_3B_lora_rank32.safetensors || goto errore )
+if defined ANIME ( call :get modelli\Counterfeit-V3.0_fix_fp16.safetensors %HF%/gsdf/Counterfeit-V3.0/resolve/main/Counterfeit-V3.0_fix_fp16.safetensors || goto errore )
 
 echo.
-echo TUTTO SCARICATO. Ora usa FOTO.bat o VIDEO.bat
+echo TUTTO SCARICATO. Apri la cartella crea e fai doppio click su:
+if defined FOTO echo   FOTO.bat, CARTONI.bat, CARTONI_3D.bat, COMICS.bat, MANGA.bat
+if defined PLUS echo   FOTO_PLUS.bat
+if defined VIDEO echo   VIDEO.bat
+if defined ANIME echo   ANIME.bat
 pause
 exit /b 0
 
@@ -84,6 +111,20 @@ echo.
 echo ERRORE. Controlla internet e spazio su disco, poi rilancia SCARICA.bat.
 pause
 exit /b 1
+
+rem :chiedi VARIABILE file "domanda"   mette S nella variabile se l'utente dice si'
+rem o se il file c'e' gia', cosi' i pezzi mancanti vengono completati
+:chiedi
+set "%~1="
+if exist "%~2" goto chiedi_presente
+"%SystemRoot%\System32\choice.exe" /c SN /n /m "%~3 [S/N] "
+if errorlevel 2 exit /b 0
+if errorlevel 1 set "%~1=S"
+exit /b 0
+:chiedi_presente
+echo Gia' installato - %~3
+set "%~1=S"
+exit /b 0
 
 :motore
 "%CURL%" -L --fail --retry 5 -o motore\pacchetto.zip "%REL%/%~1" || exit /b 1

@@ -1,4 +1,4 @@
-[Italiano](README.md) | **English**
+[Italiano](../README.md) | **English**
 
 # Free AI photos and videos on your own PC
 
@@ -7,15 +7,15 @@ You write a description, your computer creates the photo or video. No subscripti
 ## What you need
 
 - Windows 10 or 11
-- about 20 GB of free disk space (7 GB more if you use Foto Plus)
+- disk space depends on what you install: about 20 GB for photos and videos, 7 GB more for Foto Plus, 2 GB for Anime
 - tested on a PC with 32 GB of RAM
 
 ## How to do it
 
 1. On this page press the green **Code** button, then **Download ZIP**.
 2. Extract the ZIP into a folder (right click, **Extract all**).
-3. Double click **SCARICA.bat** ("scarica" means "download"). It picks the right engine for your graphics card and downloads the models (about 16 GB). No Python or other programs needed: if Microsoft Visual C++ is missing it installs it, and Windows asks you to confirm.
-4. Double click **FOTO.bat** (photos) or **VIDEO.bat** (videos). The browser opens: write the description in English and press **Generate**.
+3. Double click **SCARICA.bat** ("scarica" means "download"). For each model it asks whether you want it, and whether you want its LoRA: press **S** for yes, **N** for no. All the questions come first, then it picks the right engine for your graphics card and downloads by itself. To add more later, run it again. No Python or other programs needed: if Microsoft Visual C++ is missing it installs it, and Windows asks you to confirm.
+4. Open the **crea** folder ("crea" means "create") and double click **FOTO.bat** (photos) or **VIDEO.bat** (videos). The browser opens: write the description in English and press **Generate**.
 
 If Windows shows "Windows protected your PC", press **More info** and then **Run anyway**. Before that, you can open the file with Notepad and read what it does.
 
@@ -24,6 +24,10 @@ If Windows shows "Windows protected your PC", press **More info** and then **Run
 | You see | It means |
 |---|---|
 | `Prima lancia SCARICA.bat` | Run SCARICA.bat first |
+| `Scegli cosa installare: S = si', N = no` | Choose what to install: S = yes, N = no |
+| `LoRA wan_veloce, senza i video vengono male` | wan_veloce LoRA, videos come out badly without it |
+| `Questo modello non e' installato` | This model is not installed: run SCARICA.bat and answer S |
+| `Gia' installato` | Already installed |
 | `scarico: ...` | downloading: ... |
 | `gia' presente: ...` | already downloaded: ... |
 | `TUTTO SCARICATO` | Everything downloaded |
@@ -33,11 +37,49 @@ If Windows shows "Windows protected your PC", press **More info** and then **Run
 | `Foto salvata` / `Video salvato` | Photo saved / Video saved |
 | `Lascia aperta questa finestra` | Keep this window open |
 
+## What is in the folders
+
+| Folder | Contents |
+|---|---|
+| `crea` | the files you open to create photos and videos |
+| `guide` | tips, this page, manual commands |
+| `sistema` | used by the other files, no need to open it |
+| `output` | results created from the command line |
+| `lora` | LoRAs, split into `video`, `foto` and `anime` |
+
+`output`, `lora`, `modelli` and `motore` appear after `SCARICA.bat`.
+
 ## Better photos
 
 Read [HOW_TO_IMPROVE.md](HOW_TO_IMPROVE.md): what matters most is how you write the description.
 
-There is also **FOTO_PLUS.bat**, with a less compressed model and a LoRA for lighting. Use it after `SCARICA.bat`: the first time it downloads 6.8 GB more.
+There is also **FOTO_PLUS.bat**, with a less compressed model and a LoRA for lighting. Install it with `SCARICA.bat`, answering **S** to Foto Plus: it is 6.8 GB more.
+
+## Cartoons, comics and anime
+
+In the `crea` folder, double click the file for the style you want:
+
+| File | Style | In `SCARICA.bat` answer S to |
+|---|---|---|
+| `CARTONI.bat` | 2D cartoon | Foto |
+| `CARTONI_3D.bat` | 3D cartoon | Foto |
+| `COMICS.bat` | colour comic book | Foto |
+| `MANGA.bat` | black and white manga | Foto |
+| `ANIME.bat` | anime, with its own model | Anime (2.1 GB) |
+
+In the first four the style is already written in the box: add what you want to see at the end and press **Generate**. To change the style, open the file with Notepad and edit the `STILE` line.
+
+In `ANIME.bat` the box is empty: write the whole description yourself.
+
+## Is the Generate button greyed out?
+
+The model menu is set to a recipe that needs other files. The menu is the first button at the bottom left.
+
+1. Press that button.
+2. Under **Recipe** choose the first entry, **Current server model**.
+3. Press **Done**.
+
+It can happen again if you reload the page: repeat the three steps. Do not choose "Anima": it is a different model, not the one used by `ANIME.bat`.
 
 ## Important for videos
 
@@ -52,10 +94,10 @@ Photos and videos are used one at a time. To switch, close the black window and 
 ## Adding more LoRAs
 
 1. Download the LoRA `.safetensors` file.
-2. Put it in `lora` if it is for videos, in `lora_foto` if it is for photos.
-3. Reopen `VIDEO.bat` or `FOTO.bat`, then **LoRA**, **Add LoRA**, choose the file.
+2. Put it in `lora/video` if it is for videos, in `lora/foto` if it is for photos and styles, in `lora/anime` if it is for `ANIME.bat`.
+3. Reopen the file you were using, then **LoRA**, **Add LoRA**, choose the file.
 
-The LoRA must be made for the same model: **Wan 2.1 T2V 1.3B** for videos, **Z-Image-Turbo** for photos. LoRAs for other models do not work. For videos keep `wan_veloce` as well.
+The LoRA must be made for the same model: **Wan 2.1 T2V 1.3B** for videos, **Z-Image-Turbo** for photos, **Stable Diffusion 1.5** for anime. LoRAs for other models do not work. For videos keep `wan_veloce` as well.
 
 ## Which hardware is used
 
@@ -89,6 +131,7 @@ Generation puts a heavy load on the graphics card. On a Radeon 780M a large vide
 - [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), the engine
 - Z-Image-Turbo for photos, Wan 2.1 for videos, CausVid LoRA to make them fast
 - [Flow-DPO](https://huggingface.co/F16/z-image-turbo-flow-dpo) LoRA for Foto Plus
+- [Counterfeit V3.0](https://huggingface.co/gsdf/Counterfeit-V3.0) for Anime
 
 Engine and models are not in this repository: `SCARICA.bat` gets them from their authors' pages, each with its own license.
 

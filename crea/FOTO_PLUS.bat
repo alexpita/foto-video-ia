@@ -1,24 +1,20 @@
 @echo off
 setlocal EnableDelayedExpansion
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 rem Foto potenziate: modello meno compresso (Q8) e LoRA per luci piu' realistiche.
 rem Doppio click: apre l'interfaccia nel browser.
-rem Con un testo genera subito:  .\FOTO_PLUS.bat "a red fox in the snow"
-rem La prima volta scarica circa 6,8 GB.
+rem Con un testo genera subito:  .\crea\FOTO_PLUS.bat "a red fox in the snow"
+rem Modello e LoRA si installano con SCARICA.bat, rispondendo S a Foto Plus
 
 if not exist motore\sd-cli.exe goto manca
 if not exist modelli\ae.safetensors goto manca
 if not exist modelli\Qwen3-4B-Instruct-2507-Q4_K_M.gguf goto manca
 
-set "CURL=%SystemRoot%\System32\curl.exe"
-set "HF=https://huggingface.co"
-if not exist lora_foto mkdir lora_foto
-call :get modelli\z_image_turbo-Q8_0.gguf %HF%/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q8_0.gguf || goto errore
-call :get lora_foto\foto_luce.safetensors %HF%/F16/z-image-turbo-flow-dpo/resolve/main/zit_fdpo_v1.safetensors || goto errore
+if not exist modelli\z_image_turbo-Q8_0.gguf goto manca
 
 if "%~1"=="" (
-  call "%~dp0INTERFACCIA.bat" foto_plus
+  call "%~dp0..\sistema\INTERFACCIA.bat" foto_plus
   exit /b
 )
 
@@ -40,12 +36,16 @@ if /i "!SCHEDA!"=="rocm" set "GRANDE=1"
 set "MISURE=-W 1024 -H 576"
 if not defined GRANDE set "MISURE=-W 768 -H 432"
 
+set "LORA="
+if exist lora\foto\foto_luce.safetensors set "LORA= <lora:foto_luce:0.8>"
+if not exist lora\foto mkdir lora\foto
+
 motore\sd-cli.exe ^
   --diffusion-model modelli\z_image_turbo-Q8_0.gguf ^
   --vae modelli\ae.safetensors ^
   --llm modelli\Qwen3-4B-Instruct-2507-Q4_K_M.gguf ^
-  --lora-model-dir lora_foto ^
-  -p "!TESTO! <lora:foto_luce:0.8>" ^
+  --lora-model-dir lora\foto ^
+  -p "!TESTO!!LORA!" ^
   --cfg-scale 1.0 --steps 8 !MISURE! -s -1 ^
   !BACKEND! --offload-to-cpu --vae-tiling ^
   -o "!FILE!"
@@ -60,19 +60,6 @@ echo Foto salvata: !FILE!
 exit /b 0
 
 :manca
-echo Prima lancia SCARICA.bat
+echo Lancia SCARICA.bat e rispondi S a: Foto Plus
 pause
 exit /b 1
-
-:errore
-echo.
-echo ERRORE. Controlla internet e spazio su disco, poi rilancia FOTO_PLUS.bat.
-pause
-exit /b 1
-
-:get
-if exist "%~1" exit /b 0
-echo scarico: %~1
-"%CURL%" -L --fail --retry 5 -C - -o "%~1.part" "%~2" || exit /b 1
-move /y "%~1.part" "%~1" >nul
-exit /b 0

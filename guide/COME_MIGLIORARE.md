@@ -30,7 +30,7 @@ Il modello delle foto è fatto per lavorare così. Un CFG più alto rovina l'imm
 - lo stesso modello in una versione meno compressa (Q8 invece di Q4);
 - una LoRA, `foto_luce`, pensata per luci e ombre più realistiche ([Flow-DPO](https://huggingface.co/F16/z-image-turbo-flow-dpo)).
 
-Prima devi aver già lanciato `SCARICA.bat`. La prima volta `FOTO_PLUS.bat` scarica altri 6,8 GB.
+Si installa con `SCARICA.bat`, rispondendo **S** a Foto Plus e alla sua LoRA: sono altri 6,8 GB.
 
 **Dal browser** (doppio click su `FOTO_PLUS.bat`):
 
@@ -40,10 +40,10 @@ Prima devi aver già lanciato `SCARICA.bat`. La prima volta `FOTO_PLUS.bat` scar
 
 Senza il passo 1 e 2 la LoRA non viene usata.
 
-**Da riga di comando** la LoRA si aggiunge da sola e la foto finisce nella cartella `output`:
+**Da riga di comando** la LoRA, se installata, si aggiunge da sola e la foto finisce nella cartella `output`:
 
 ```
-.\FOTO_PLUS.bat "a red fox walking in fresh snow at sunrise"
+.\crea\FOTO_PLUS.bat "a red fox walking in fresh snow at sunrise"
 ```
 
 Cosa aspettarsi: nella nostra prova cambia soprattutto la luce, più calda e contrastata, con ombre più scure. Non è per forza meglio: se preferisci l'altra, usa `FOTO.bat`. La descrizione conta molto di più.
@@ -64,5 +64,6 @@ Foto Plus occupa più memoria di Foto. Su una Radeon 780M con 32 GB di RAM una f
 | Immagine generica, piatta | Aggiungi luogo, luce e inquadratura |
 | Colori bruciati, contorni duri | Riporta CFG a 1; abbassa la forza della LoRA |
 | Video fatto di macchie | Aggiungi `wan_veloce` |
+| Pulsante Generate grigio | Nel menu del modello rimetti **Current server model** |
 | Mani con dita in più | Cambia seed, oppure inquadra senza le mani in primo piano |
 | Personaggio che cambia faccia | È normale: serve una LoRA addestrata su quel personaggio |

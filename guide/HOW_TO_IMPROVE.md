@@ -28,7 +28,7 @@ The photo model is made to work this way. A higher CFG ruins the image. At CFG 1
 - the same model in a less compressed version (Q8 instead of Q4);
 - a LoRA, `foto_luce`, meant for more realistic light and shadows ([Flow-DPO](https://huggingface.co/F16/z-image-turbo-flow-dpo)).
 
-You must have run `SCARICA.bat` first. The first time, `FOTO_PLUS.bat` downloads 6.8 GB more.
+Install it with `SCARICA.bat`, answering **S** to Foto Plus and to its LoRA: it is 6.8 GB more.
 
 **In the browser** (double click `FOTO_PLUS.bat`):
 
@@ -41,7 +41,7 @@ Without steps 1 and 2 the LoRA is not used.
 **From the command line** the LoRA is added automatically and the photo goes into the `output` folder:
 
 ```
-.\FOTO_PLUS.bat "a red fox walking in fresh snow at sunrise"
+.\crea\FOTO_PLUS.bat "a red fox walking in fresh snow at sunrise"
 ```
 
 What to expect: in our test it mostly changes the light, warmer with more contrast and darker shadows. It is not necessarily better: if you prefer the other one, use `FOTO.bat`. The description matters much more.
@@ -62,5 +62,6 @@ Foto Plus uses more memory than Foto. On a Radeon 780M with 32 GB of RAM, a 768x
 | Generic, flat image | Add place, light and framing |
 | Burnt colors, harsh edges | Set CFG back to 1; lower the LoRA strength |
 | Video made of blotches | Add `wan_veloce` |
+| Generate button greyed out | In the model menu go back to **Current server model** |
 | Hands with extra fingers | Change seed, or frame without hands up close |
 | Character whose face changes | This is normal: you need a LoRA trained on that character |
