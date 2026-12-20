@@ -51,6 +51,8 @@ If Windows shows "Windows protected your PC", press **More info** and then **Run
 
 ## Better photos
 
+See [the example prompts](PROMPTS.md), each with the photo or video it made: feel free to copy them.
+
 Read [HOW_TO_IMPROVE.md](HOW_TO_IMPROVE.md): what matters most is how you write the description.
 
 There is also **FOTO_PLUS.bat**, with a less compressed model and a LoRA for lighting. Install it with `SCARICA.bat`, answering **S** to Foto Plus: it is 6.8 GB more.
@@ -103,7 +105,7 @@ The LoRA must be made for the same model: **Wan 2.1 T2V 1.3B** for videos, **Z-I
 
 | Your PC | Engine | Tested |
 |---|---|---|
-| NVIDIA card | CUDA | no |
+| NVIDIA card | CUDA | yes, on an RTX 4060 Ti 16 GB |
 | Radeon or Intel, integrated too | Vulkan | yes, on a Radeon 780M |
 | No usable card | CPU | yes |
 
@@ -112,6 +114,15 @@ If the card does not respond, `SCARICA.bat` moves on to the next engine by itsel
 To force a choice, open the Command Prompt in the folder and type `.\SCARICA.bat cpu` (or `cuda`, `vulkan`, `rocm` for Radeon RX cards, not tested).
 
 ## Measured times
+
+NVIDIA RTX 4060 Ti 16 GB, from the browser:
+
+| | Time |
+|---|---|
+| Photos, cartoons, comics, manga (1024x576) | 12-13 seconds |
+| Photo Plus (1024x576) | 22 seconds |
+| Anime (512x512) | 5 seconds |
+| 2-second video (832x480, 33 frames) | about 1 minute |
 
 Ryzen 7 8700G with Radeon 780M:
 
